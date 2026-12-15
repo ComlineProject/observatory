@@ -19,7 +19,7 @@ Gates stay in each repository's own CI: this site only shows results.
 ## Producing reports
 
 Producers publish with langsframew's actions; its
-[README](https://github.com/Kinflou/langsframew#producing-reports) lists them
+[CI guide](https://github.com/Kinflou/langsframew/blob/main/docs/CI.md#producing-reports) lists them
 and their inputs:
 
 ```yaml
