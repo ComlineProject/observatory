@@ -28,10 +28,9 @@ and their inputs:
     reports: typescript.bench.json
 ```
 
-The actions under [`.github/actions/`](.github/actions/) here
-(`publish-report`, `report-size`, `report-fuzz`, `report-rust-compile`,
-`report-rust-coverage`) take the same inputs and forward to langsframew's, so
-references to them keep working.
+These actions used to live here as `ComlineProject/observatory/.github/actions/…`.
+References pinned to a commit from before the move (such as `6544a11`) still
+run that commit's code.
 
 ## Running locally
 
