@@ -9,7 +9,7 @@ began here. This repository is Comline's configuration:
 
 - [`sources.toml`](sources.toml): the repositories, every report the site
   reads, and the conformance matrices (format: langsframew's
-  [`DATA.md`](https://github.com/Kinflou/langsframew/blob/v0.1.0/DATA.md)).
+  [`DATA.md`](https://github.com/Kinflou/langsframew/blob/v0.2.0/DATA.md)).
 - [`site.yml`](.github/workflows/site.yml): collects and builds with
   langsframew's `build-site` action, then deploys to GitHub Pages, daily, a
   few times a day for new benchmark runs, and on demand.
@@ -23,7 +23,7 @@ Producers publish with langsframew's actions; its
 and their inputs:
 
 ```yaml
-- uses: Kinflou/langsframew/.github/actions/publish-report@c0e224284c3aea8d18e05d2cc19ab9aacd58c6bc # v0.1.0
+- uses: Kinflou/langsframew/.github/actions/publish-report@7238032fa1e261410546c18e8ceef865994733b7 # v0.2.0
   with:
     reports: typescript.bench.json
 ```
