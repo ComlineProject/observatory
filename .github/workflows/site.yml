@@ -36,7 +36,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/build-site@c0e224284c3aea8d18e05d2cc19ab9aacd58c6bc # v0.1.0
+      - uses: Kinflou/langsframew/.github/actions/build-site@7238032fa1e261410546c18e8ceef865994733b7 # v0.2.0
         with:
           cache: .cache/repos
           base-path: /observatory
