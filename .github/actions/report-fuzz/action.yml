@@ -1,11 +1,7 @@
 name: Report fuzzing
 description: >
-  Write a `fuzz` report (DATA.md, kind `fuzz`) from cargo-fuzz runs. Each fuzz
-  job records its target (`mode: target`), a property-test job may record its
-  verdicts (`mode: proptest`), and a final job combines the fragments
-  (`mode: combine`) into the report. Publish it with
-  `publish-report`. libFuzzer's single-process and fork-mode (`-fork=N`) logs
-  both work.
+  Forwards to langsframew's `report-fuzz` (v0.1.0), where this action now lives:
+  https://github.com/Kinflou/langsframew/tree/v0.1.0/.github/actions/report-fuzz
 
 inputs:
   mode:
@@ -57,39 +53,19 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
-      env:
-        MODE: ${{ inputs.mode }}
-        NAME: ${{ inputs.name }}
-        LOG: ${{ inputs.log }}
-        CORPUS: ${{ inputs.corpus }}
-        ARTIFACTS: ${{ inputs.artifacts }}
-        WALL_SECONDS: ${{ inputs.wall-seconds }}
-        TOOLCHAIN: ${{ inputs.toolchain }}
-        FRAGMENT: ${{ inputs.fragment }}
-        CASES: ${{ inputs.cases }}
-        FRAGMENTS: ${{ inputs.fragments }}
-        EXPECT: ${{ inputs.expect }}
-        OUTPUT: ${{ inputs.output }}
-        MARKDOWN: ${{ inputs.markdown }}
-        SUBJECT: ${{ inputs.subject }}
-        COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-        RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      run: |
-        script="$GITHUB_ACTION_PATH/fuzz-report.py"
-        case "$MODE" in
-          target)
-            python3 "$script" target --name "$NAME" --toolchain "$TOOLCHAIN" --log "$LOG" \
-              --corpus "$CORPUS" --artifacts "$ARTIFACTS" --wall-seconds "${WALL_SECONDS:-0}" --out "$FRAGMENT" ;;
-          proptest)
-            python3 "$script" proptest --log "$LOG" --cases "$CASES" --out "$FRAGMENT" ;;
-          combine)
-            args=(--commit "$COMMIT" --run "$RUN" --fragments "$FRAGMENTS" --report "$OUTPUT")
-            [ -n "$SUBJECT" ] && args+=(--subject "$SUBJECT")
-            [ -n "$MARKDOWN" ] && args+=(--markdown "$MARKDOWN")
-            # shellcheck disable=SC2206 # target names are space-separated on purpose
-            [ -n "$EXPECT" ] && args+=(--expect $EXPECT)
-            python3 "$script" combine "${args[@]}" ;;
-          *)
-            echo "::error::report-fuzz: mode must be 'target', 'proptest' or 'combine', not '$MODE'"; exit 1 ;;
-        esac
+    - uses: Kinflou/langsframew/.github/actions/report-fuzz@c0e224284c3aea8d18e05d2cc19ab9aacd58c6bc # v0.1.0
+      with:
+        mode: ${{ inputs.mode }}
+        name: ${{ inputs.name }}
+        log: ${{ inputs.log }}
+        corpus: ${{ inputs.corpus }}
+        artifacts: ${{ inputs.artifacts }}
+        wall-seconds: ${{ inputs.wall-seconds }}
+        toolchain: ${{ inputs.toolchain }}
+        fragment: ${{ inputs.fragment }}
+        cases: ${{ inputs.cases }}
+        fragments: ${{ inputs.fragments }}
+        expect: ${{ inputs.expect }}
+        output: ${{ inputs.output }}
+        markdown: ${{ inputs.markdown }}
+        subject: ${{ inputs.subject }}

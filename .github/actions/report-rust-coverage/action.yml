@@ -1,9 +1,7 @@
 name: Report Rust coverage
 description: >
-  Run `cargo llvm-cov` and write a `coverage` report (DATA.md, kind `coverage`):
-  line, function and (when present) branch counts per crate and in total.
-  Publish the file with `publish-report`. The calling job sets up the Rust
-  toolchain and checks out the code.
+  Forwards to langsframew's `report-rust-coverage` (v0.1.0), where this action now lives:
+  https://github.com/Kinflou/langsframew/tree/v0.1.0/.github/actions/report-rust-coverage
 
 inputs:
   output:
@@ -16,18 +14,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+    - uses: Kinflou/langsframew/.github/actions/report-rust-coverage@c0e224284c3aea8d18e05d2cc19ab9aacd58c6bc # v0.1.0
       with:
-        tool: cargo-llvm-cov@0.9.1
-    - shell: bash
-      run: rustup component add llvm-tools-preview
-    - shell: bash
-      env:
-        OUTPUT: ${{ inputs.output }}
-        ARGS: ${{ inputs.args }}
-      run: |
-        tmp="$(mktemp)"
-        # shellcheck disable=SC2086 # args are space-separated on purpose
-        cargo llvm-cov $ARGS --json --summary-only --output-path "$tmp"
-        python3 "$GITHUB_ACTION_PATH/report-coverage.py" --input "$tmp" --output "$OUTPUT" \
-          --tool "$(cargo llvm-cov --version)" --toolchain "$(rustc --version)"
+        output: ${{ inputs.output }}
+        args: ${{ inputs.args }}

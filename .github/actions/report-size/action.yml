@@ -1,7 +1,7 @@
 name: Report artifact sizes
 description: >
-  Write a `size` report (DATA.md, kind `size`): the byte size and the gzip -9
-  size of each named build artifact. Publish the file with `publish-report`.
+  Forwards to langsframew's `report-size` (v0.1.0), where this action now lives:
+  https://github.com/Kinflou/langsframew/tree/v0.1.0/.github/actions/report-size
 
 inputs:
   output:
@@ -20,9 +20,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
-      env:
-        OUTPUT: ${{ inputs.output }}
-        ARTIFACTS: ${{ inputs.artifacts }}
-        TOOLCHAIN: ${{ inputs.toolchain }}
-      run: python3 "$GITHUB_ACTION_PATH/report-size.py" --output "$OUTPUT" --toolchain "$TOOLCHAIN" --artifacts "$ARTIFACTS"
+    - uses: Kinflou/langsframew/.github/actions/report-size@c0e224284c3aea8d18e05d2cc19ab9aacd58c6bc # v0.1.0
+      with:
+        output: ${{ inputs.output }}
+        artifacts: ${{ inputs.artifacts }}
+        toolchain: ${{ inputs.toolchain }}

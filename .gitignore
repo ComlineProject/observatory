@@ -1,8 +1,2 @@
 .cache/
-node_modules/
-site/.svelte-kit/
-site/build/
-site/static/data/
-__pycache__/
-site/test-results/
-site/playwright-report/
+_site/
