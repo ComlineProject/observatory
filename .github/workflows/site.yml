@@ -6,8 +6,8 @@ on:
   pull_request:
   workflow_dispatch:
   schedule:
-    - cron: '30 4 * * *'   # daily
-    - cron: '0 */4 * * *'  # new benchmark runs
+    - cron: '30 4 * * *'    # daily: always builds, `ci` sources included
+    - cron: '*/15 * * * *'  # new reports: builds only when the data changed
 
 # A newer push to the same pull request supersedes this run; everything else
 # (pushes, the schedules, manual runs) queues, so a deploy that is already
@@ -20,8 +20,47 @@ permissions:
   contents: read
 
 jobs:
+  # On the 15-minute schedule, collect without the network (the reports
+  # branches; `ci` sources wait for the daily build) and look the manifest's
+  # hash up among the deployed ones: every data file's content reaches it, so
+  # an unchanged hash skips the build. Every other run builds.
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      build: ${{ github.event.schedule != '*/15 * * * *' || steps.deployed.outputs.cache-hit != 'true' }}
+      data: ${{ steps.data.outputs.hash }}
+    steps:
+      - uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Restored only: the builds save it, so checks don't churn the cache.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/repos
+          key: repos-${{ github.run_id }}
+          restore-keys: repos-
+      - uses: Kinflou/langsframew/.github/actions/setup@3af2c4fe248cbe7e9637da32172beb40106b333f # v0.4.0
+      - id: data
+        env:
+          SOURCE_DATE_EPOCH: '0'
+        run: |
+          langsframew collect --no-network --sources sources.toml --out "$RUNNER_TEMP/data" --cache .cache/repos
+          echo "hash=$(sha256sum "$RUNNER_TEMP/data/manifest.json" | cut -d ' ' -f 1)" >>"$GITHUB_OUTPUT"
+      - id: deployed
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .deployed
+          key: deployed-${{ steps.data.outputs.hash }}
+          lookup-only: true
+
   # langsframew collects and builds; this repository is Comline's config.
   build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -36,7 +75,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/build-site@5cf2fc511fdbead4f7066ec6d2aebf28f0b51c00 # v0.3.1
+      - uses: Kinflou/langsframew/.github/actions/build-site@3af2c4fe248cbe7e9637da32172beb40106b333f # v0.4.0
         with:
           cache: .cache/repos
           base-path: /observatory
@@ -46,7 +85,7 @@ jobs:
           path: _site
 
   deploy:
-    needs: build
+    needs: [check, build]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -62,3 +101,11 @@ jobs:
           egress-policy: audit
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      # What `check` compares the next scheduled collection with.
+      - run: mkdir .deployed && echo "$DATA" >.deployed/hash
+        env:
+          DATA: ${{ needs.check.outputs.data }}
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .deployed
+          key: deployed-${{ needs.check.outputs.data }}
