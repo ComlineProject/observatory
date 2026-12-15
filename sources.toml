@@ -1,4 +1,17 @@
-# What the collector reads. Format: DATA.md.
+# What the Comline Observatory reads. Format: langsframew's DATA.md
+# (https://github.com/Kinflou/langsframew/blob/v0.1.0/DATA.md).
+
+[project]
+title = "Comline Observatory"
+baseline = { source = "runtime-bench", name = "Rust" }
+
+[[matrix]]
+id = "wire"
+description = "Wire features × runtimes."
+
+[[matrix]]
+id = "codegen"
+description = "Generator features × target languages."
 
 [[repo]]
 name = "runtime"

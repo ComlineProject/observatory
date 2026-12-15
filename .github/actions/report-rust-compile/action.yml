@@ -1,11 +1,7 @@
 name: Report Rust compile time
 description: >
-  Do a clean build of the workspace with `cargo build --timings` and write a
-  `compile` report (DATA.md, kind `compile`): seconds per workspace crate and
-  the whole build's wall seconds. Publish the file with `publish-report`.
-  The calling job sets up the Rust toolchain and checks out the code.
-  (`--timings=json` does not exist on current cargo, nightly included, so the
-  numbers come from the timing report's embedded unit data.)
+  Forwards to langsframew's `report-rust-compile` (v0.1.0), where this action now lives:
+  https://github.com/Kinflou/langsframew/tree/v0.1.0/.github/actions/report-rust-compile
 
 inputs:
   output:
@@ -24,14 +20,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - shell: bash
-      env:
-        OUTPUT: ${{ inputs.output }}
-        ARGS: ${{ inputs.args }}
-        RUNNER_LABEL: ${{ inputs.runner }}
-      run: |
-        cargo clean
-        # shellcheck disable=SC2086 # args are space-separated on purpose
-        cargo build $ARGS --timings
-        python3 "$GITHUB_ACTION_PATH/report-compile.py" --output "$OUTPUT" --runner "$RUNNER_LABEL" \
-          --profile="$ARGS" --toolchain "$(rustc --version)"
+    - uses: Kinflou/langsframew/.github/actions/report-rust-compile@c0e224284c3aea8d18e05d2cc19ab9aacd58c6bc # v0.1.0
+      with:
+        output: ${{ inputs.output }}
+        args: ${{ inputs.args }}
+        runner: ${{ inputs.runner }}
