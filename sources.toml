@@ -1,5 +1,5 @@
-# What the Comline Observatory reads. Format: langsframew's DATA.md
-# (https://github.com/Kinflou/langsframew/blob/v0.2.0/DATA.md).
+# What the Comline Observatory reads. Format: langsframew's data contract
+# (https://github.com/Kinflou/langsframew/blob/v0.5.3/docs/reference/DATA.md).
 
 [project]
 title = "Comline Observatory"
@@ -8,10 +8,16 @@ baseline = { source = "runtime-bench", name = "Rust" }
 [[matrix]]
 id = "wire"
 description = "Wire features × runtimes."
+# The wire features and their ladder (passes, fuzzed), from the specification;
+# each runtime's report is a claims report against it.
+catalog = { repo = "specification", path = "features.json" }
 
 [[matrix]]
 id = "codegen"
 description = "Generator features × target languages."
+# Every feature and the codegen ladder (generates, compiles); each generator's
+# features.json is a claims report against it.
+catalog = { repo = "generation", path = "features.json" }
 
 [[repo]]
 name = "runtime"
@@ -136,8 +142,8 @@ path = "core.fuzz.json"
 
 # Conformance
 
-# Each generator publishes its own `features.json`; the sources share a
-# matrix, so the site shows them as one table.
+# Each generator publishes its own `features.json`, a claims report; the
+# sources share a matrix, so the site shows them as one table.
 [[source]]
 id = "codegen-rust"
 kind = "conformance"
@@ -164,7 +170,6 @@ title = "Rust runtime"
 repo = "runtime"
 branch = "main"
 path = "runtime/conformance/reports/rust.json"
-features = { repo = "specification", path = "features.json" }
 
 [[source]]
 id = "wire-typescript"
@@ -174,7 +179,6 @@ title = "TypeScript runtime"
 repo = "comline-typescript"
 branch = "main"
 path = "runtime/conformance-report.json"
-features = { repo = "specification", path = "features.json" }
 
 # Binary size
 
