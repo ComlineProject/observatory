@@ -43,12 +43,12 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/setup@694348bd73905b5e922b3a61e987bb999d320159 # v0.5.3
+      - uses: Kinflou/langsframew/.github/actions/setup@2637d7d2365be4631e1484ae30772f10634b81e9 # v0.7.0
       - id: data
         env:
           SOURCE_DATE_EPOCH: '0'
         run: |
-          langsframew collect --no-network --sources sources.toml --out "$RUNNER_TEMP/data" --cache .cache/repos
+          langsframew collect --no-network --sources sources.yaml --out "$RUNNER_TEMP/data" --cache .cache/repos
           echo "hash=$(sha256sum "$RUNNER_TEMP/data/manifest.json" | cut -d ' ' -f 1)" >>"$GITHUB_OUTPUT"
       - id: deployed
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -75,7 +75,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/build-site@694348bd73905b5e922b3a61e987bb999d320159 # v0.5.3
+      - uses: Kinflou/langsframew/.github/actions/build-site@2637d7d2365be4631e1484ae30772f10634b81e9 # v0.7.0
         with:
           cache: .cache/repos
           base-path: /observatory

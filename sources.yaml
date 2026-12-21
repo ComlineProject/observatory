@@ -1,0 +1,357 @@
+# $schema: https://kinflou.github.io/langsframew/schema/sources.json
+#
+# What the Comline Observatory reads. Format: langsframew's data contract
+# (https://github.com/Kinflou/langsframew/blob/v0.7.0/docs/reference/DATA.md).
+
+site:
+  title: Comline Observatory
+  baseline: { source: runtime-bench, name: Rust }
+
+# Comline is one project: the specification owns its catalogs, the wire
+# features (`features.json`, its `wire` ladder: passes, then fuzzed, checked
+# against the fuzz reports) and the language features a generator implements
+# (`codegen.json`, its `codegen` ladder: generates, then compiles).
+project:
+  - id: comline
+    title: Comline
+    description: A schema language and the wire protocol its generated code speaks.
+    repo: specification
+    catalog: features.json
+
+matrix:
+  - id: wire
+    description: Wire features × runtimes.
+    project: comline
+  - id: codegen
+    description: Generator features × target languages.
+    project: comline
+
+repo:
+  - name: runtime
+    url: https://github.com/ComlineProject/runtime
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: generation
+    url: https://github.com/ComlineProject/generation
+    default_branch: master
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: comline-typescript
+    url: https://github.com/ComlineProject/comline-typescript
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: core
+    url: https://github.com/ComlineProject/core
+    default_branch: master
+    tag: '^comline-core-v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: specification
+    url: https://github.com/ComlineProject/specification
+    default_branch: main
+    # The spec's own version (VERSION), as `v0.10`.
+    tag: '^v(?P<version>\d+\.\d+(?:\.\d+)?)$'
+  - name: cli
+    url: https://github.com/ComlineProject/cli
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: simulator
+    url: https://github.com/ComlineProject/simulator
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: language-server
+    url: https://github.com/ComlineProject/language-server
+    default_branch: master
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: comline-rust
+    url: https://github.com/ComlineProject/comline-rust
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: docs
+    url: https://github.com/ComlineProject/docs
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: observatory
+    url: https://github.com/ComlineProject/observatory
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+
+source:
+  # Benchmarks
+
+  - id: runtime-bench
+    kind: bench
+    title: Rust runtime
+    repo: runtime
+    branch: reports
+    path: rust.bench.json
+    ledger: runtime/core/benches/accepted-regressions.yaml
+
+  - id: typescript-bench
+    kind: bench
+    title: TypeScript runtime
+    repo: comline-typescript
+    branch: reports
+    path: typescript.bench.json
+
+  - id: core-bench
+    kind: bench
+    title: Parser
+    repo: core
+    branch: reports
+    path: core.bench.json
+    ledger: core/benches/accepted-regressions.yaml
+
+  # Fuzzing
+
+  - id: runtime-fuzz
+    kind: fuzz
+    title: Rust runtime
+    repo: runtime
+    branch: reports
+    path: rust.fuzz.json
+
+  - id: typescript-fuzz
+    kind: fuzz
+    title: TypeScript runtime
+    repo: comline-typescript
+    branch: reports
+    path: typescript.fuzz.json
+
+  - id: core-fuzz
+    kind: fuzz
+    title: Compiler (parsers)
+    repo: core
+    branch: reports
+    path: core.fuzz.json
+
+  # Conformance: claims reports on each producer's reports branch, published
+  # with the commit they measured (their history before 2026-12-21 was
+  # backfilled from the reports committed on main). The sources of a matrix
+  # share it, so the site shows them as one table.
+
+  - id: codegen-rust
+    kind: conformance
+    matrix: codegen
+    title: Rust generator
+    repo: comline-rust
+    branch: reports
+    path: rust-codegen.claims.json
+    features: codegen.json
+
+  - id: codegen-typescript
+    kind: conformance
+    matrix: codegen
+    title: TypeScript generator
+    repo: comline-typescript
+    branch: reports
+    path: typescript-codegen.claims.json
+    features: codegen.json
+
+  - id: wire-rust
+    kind: conformance
+    matrix: wire
+    title: Rust runtime
+    repo: runtime
+    branch: reports
+    path: rust.claims.json
+    # `fuzzed` is checked against the fuzz targets a claim names.
+    evidence: { fuzz: runtime-fuzz, bench: runtime-bench }
+
+  - id: wire-typescript
+    kind: conformance
+    matrix: wire
+    title: TypeScript runtime
+    repo: comline-typescript
+    branch: reports
+    path: typescript.claims.json
+    evidence: { fuzz: typescript-fuzz, bench: typescript-bench }
+
+  # Binary size
+
+  - id: runtime-size
+    kind: size
+    title: Rust runtime
+    repo: runtime
+    branch: reports
+    path: rust.size.json
+
+  - id: cli-size
+    kind: size
+    title: CLI
+    repo: cli
+    branch: reports
+    path: cli.size.json
+
+  - id: simulator-size
+    kind: size
+    title: Simulator
+    repo: simulator
+    branch: reports
+    path: simulator.size.json
+
+  - id: typescript-size
+    kind: size
+    title: TypeScript runtime
+    repo: comline-typescript
+    branch: reports
+    path: typescript.size.json
+
+  # Compile time
+
+  - id: runtime-compile
+    kind: compile
+    title: Rust runtime
+    repo: runtime
+    branch: reports
+    path: rust.compile.json
+
+  - id: core-compile
+    kind: compile
+    title: Core
+    repo: core
+    branch: reports
+    path: core.compile.json
+
+  - id: cli-compile
+    kind: compile
+    title: CLI
+    repo: cli
+    branch: reports
+    path: cli.compile.json
+
+  # Test coverage
+
+  - id: runtime-coverage
+    kind: coverage
+    title: Rust runtime
+    repo: runtime
+    branch: reports
+    path: rust.coverage.json
+
+  - id: core-coverage
+    kind: coverage
+    title: Core
+    repo: core
+    branch: reports
+    path: core.coverage.json
+
+  - id: cli-coverage
+    kind: coverage
+    title: CLI
+    repo: cli
+    branch: reports
+    path: cli.coverage.json
+
+  - id: generation-coverage
+    kind: coverage
+    title: Generation
+    repo: generation
+    branch: reports
+    path: generation.coverage.json
+
+  - id: typescript-coverage
+    kind: coverage
+    title: TypeScript runtime
+    repo: comline-typescript
+    branch: reports
+    path: typescript.coverage.json
+
+  # Continuous integration (read from the GitHub API; no report file)
+
+  - { id: core-ci, kind: ci, title: Core, repo: core }
+  - { id: cli-ci, kind: ci, title: CLI, repo: cli }
+  - { id: generation-ci, kind: ci, title: Generation, repo: generation }
+  - { id: runtime-ci, kind: ci, title: Runtime, repo: runtime }
+  - { id: comline-typescript-ci, kind: ci, title: TypeScript runtime, repo: comline-typescript }
+  - { id: comline-rust-ci, kind: ci, title: Rust bindings, repo: comline-rust }
+  - { id: language-server-ci, kind: ci, title: Language server, repo: language-server }
+  - { id: simulator-ci, kind: ci, title: Simulator, repo: simulator }
+  - { id: docs-ci, kind: ci, title: Docs, repo: docs }
+  - { id: observatory-ci, kind: ci, title: Observatory, repo: observatory }
+
+# The binaries and libraries Comline is made of, each with a page that
+# collects its rows from every source. comline-typescript holds both the
+# TypeScript runtime and the TypeScript generator, so its CI is in both.
+component:
+  - id: runtime
+    title: Rust runtime
+    type: library
+    project: comline
+    match:
+      runtime-bench: ['**']
+      runtime-fuzz: ['**']
+      runtime-size: ['**']
+      runtime-compile: ['**']
+      runtime-coverage: ['**']
+      runtime-ci: ['**']
+      wire-rust: [rust]
+
+  - id: typescript-runtime
+    title: TypeScript runtime
+    type: library
+    project: comline
+    match:
+      typescript-bench: ['**']
+      typescript-fuzz: ['**']
+      typescript-size: ['**']
+      typescript-coverage: ['**']
+      comline-typescript-ci: ['**']
+      wire-typescript: [typescript]
+
+  - id: core
+    title: Core (the compiler)
+    type: library
+    project: comline
+    match:
+      core-bench: ['**']
+      core-fuzz: ['**']
+      core-compile: ['**']
+      core-coverage: ['**']
+      core-ci: ['**']
+
+  - id: generation
+    title: Generation
+    type: library
+    project: comline
+    match:
+      generation-coverage: ['**']
+      generation-ci: ['**']
+
+  - id: rust-generator
+    title: Rust generator
+    type: library
+    project: comline
+    match:
+      codegen-rust: [rust]
+      comline-rust-ci: ['**']
+
+  - id: typescript-generator
+    title: TypeScript generator
+    type: library
+    project: comline
+    match:
+      codegen-typescript: [typescript]
+      comline-typescript-ci: ['**']
+
+  - id: cli
+    title: CLI
+    type: binary
+    project: comline
+    match:
+      cli-size: ['**']
+      cli-compile: ['**']
+      cli-coverage: ['**']
+      cli-ci: ['**']
+
+  - id: simulator
+    title: Simulator
+    type: binary
+    project: comline
+    match:
+      simulator-size: ['**']
+      simulator-ci: ['**']
+
+  - id: language-server
+    title: Language server
+    type: binary
+    project: comline
+    match:
+      language-server-ci: ['**']
