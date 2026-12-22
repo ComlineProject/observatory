@@ -164,7 +164,8 @@ source:
     path: typescript.claims.json
     evidence: { fuzz: typescript-fuzz, bench: typescript-bench }
 
-  # Binary size
+  # Binary size. `locate` links each artifact to the manifest of the package it
+  # is built from, at the commit measured.
 
   - id: runtime-size
     kind: size
@@ -172,6 +173,7 @@ source:
     repo: runtime
     branch: reports
     path: rust.size.json
+    locate: { path: runtime/ffi/Cargo.toml }
 
   - id: cli-size
     kind: size
@@ -179,6 +181,7 @@ source:
     repo: cli
     branch: reports
     path: cli.size.json
+    locate: { path: Cargo.toml }
 
   - id: simulator-size
     kind: size
@@ -186,6 +189,7 @@ source:
     repo: simulator
     branch: reports
     path: simulator.size.json
+    locate: { path: Cargo.toml }
 
   - id: typescript-size
     kind: size
@@ -193,6 +197,7 @@ source:
     repo: comline-typescript
     branch: reports
     path: typescript.size.json
+    locate: { path: runtime/package.json }
 
   # Compile time
 
