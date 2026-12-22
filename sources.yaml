@@ -164,6 +164,18 @@ source:
     path: typescript.claims.json
     evidence: { fuzz: typescript-fuzz, bench: typescript-bench }
 
+  # Not a language: the core that other languages' runtimes can bind to, a
+  # column per target (native, wasm32). Its claims name the `protocol-core`
+  # role, so the codecs, which its host writes, are `n/a`.
+  - id: wire-c-abi
+    kind: conformance
+    matrix: wire
+    title: Shared core
+    repo: runtime
+    branch: reports
+    path: c-abi.claims.json
+    evidence: { fuzz: runtime-fuzz, bench: runtime-bench }
+
   # Binary size. `locate` links each artifact to the manifest of the package it
   # is built from, at the commit measured.
 
@@ -274,7 +286,8 @@ source:
 
 # The binaries and libraries Comline is made of, each with a page that
 # collects its rows from every source. comline-typescript holds both the
-# TypeScript runtime and the TypeScript generator, so its CI is in both.
+# TypeScript runtime and the TypeScript generator, so its CI is in both. The
+# C ABI is a crate of the Rust runtime's repository, so its rows are in both.
 component:
   - id: runtime
     title: Rust runtime
@@ -288,6 +301,19 @@ component:
       runtime-coverage: ['**']
       runtime-ci: ['**']
       wire-rust: [rust]
+
+  - id: c-abi
+    title: Shared core (C ABI)
+    type: library
+    project: comline
+    match:
+      runtime-bench: ['ffi/**']
+      runtime-fuzz: ['ffi_*', proptest/the_abi_agrees_with_the_core]
+      runtime-size: ['ffi/**']
+      runtime-compile: [comline-runtime-ffi]
+      runtime-coverage: [comline-runtime-ffi]
+      runtime-ci: ['**']
+      wire-c-abi: [c-abi]
 
   - id: typescript-runtime
     title: TypeScript runtime
