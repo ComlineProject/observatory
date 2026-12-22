@@ -1,11 +1,10 @@
 # $schema: https://kinflou.github.io/langsframew/schema/sources.json
 #
 # What the Comline Observatory reads. Format: langsframew's data contract
-# (https://github.com/Kinflou/langsframew/blob/v0.10.0/docs/reference/DATA.md).
+# (https://github.com/Kinflou/langsframew/blob/v0.11.0/docs/reference/DATA.md).
 
 site:
   title: Comline Observatory
-  baseline: { source: runtime-bench, name: Rust }
 
 # Comline is one project: the specification owns its catalogs, the wire
 # features (`features.json`, its `wire` ladder: passes, then fuzzed, checked
@@ -386,3 +385,17 @@ component:
     project: comline
     match:
       language-server-ci: ['**']
+
+# Which benchmarks measure the same work, and so can be divided by each other.
+# Core's (the parser's) have no counterpart in another source.
+comparison:
+  - title: Runtime
+    against: { source: runtime-bench, name: Rust }
+    sources:
+      - source: typescript-bench
+        name: TypeScript
+        metric: instructions-opt
+        note: >-
+          Both are instruction counts under callgrind. TypeScript's are of the
+          optimizing JIT tier, counted after warm-up, so compare orders of
+          magnitude and trends rather than single percentages.
