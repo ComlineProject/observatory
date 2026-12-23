@@ -43,7 +43,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/setup@5aa1b9154b8ee6c11b03b8294d642d410edd6df0 # v0.12.0
+      - uses: Kinflou/langsframew/.github/actions/setup@9aa778fa3112c1eb844f8c9d61ae1211a06324f8 # v0.13.0
       - id: data
         env:
           SOURCE_DATE_EPOCH: '0'
@@ -75,7 +75,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/build-site@5aa1b9154b8ee6c11b03b8294d642d410edd6df0 # v0.12.0
+      - uses: Kinflou/langsframew/.github/actions/build-site@9aa778fa3112c1eb844f8c9d61ae1211a06324f8 # v0.13.0
         with:
           cache: .cache/repos
           base-path: /observatory
