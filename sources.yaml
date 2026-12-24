@@ -484,10 +484,12 @@ comparison:
     note: >-
       The Rust runtime's benchmarks, run on each target. Instructions, not
       time: an instruction does a different amount of work on each
-      architecture.
+      architecture. The C ABI's benchmarks (ffi) don't run on 32-bit x86,
+      which it doesn't compile for.
     against: { source: runtime-bench, name: x86_64 Linux }
     sources:
       - { source: runtime-bench, name: ARM Linux, metric: instructions@aarch64-linux }
+      - { source: runtime-bench, name: x86 32-bit Linux, metric: instructions@i586-linux }
 
   # Size
 
