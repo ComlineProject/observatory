@@ -10,7 +10,7 @@ began here. This repository is Comline's configuration:
 - [`sources.yaml`](sources.yaml): the Comline project, the repositories,
   every report the site reads, the conformance matrices and the components
   (format: langsframew's
-  [`DATA.md`](https://github.com/Kinflou/langsframew/blob/v0.16.0/docs/reference/DATA.md)).
+  [`DATA.md`](https://github.com/Kinflou/langsframew/blob/v0.17.0/docs/reference/DATA.md)).
 - [`site.yml`](.github/workflows/site.yml): collects and builds with
   langsframew's `build-site` action, then deploys to GitHub Pages, daily, a
   few times a day for new benchmark runs, and on demand.
@@ -20,11 +20,11 @@ Gates stay in each repository's own CI: this site only shows results.
 ## Producing reports
 
 Producers publish with langsframew's actions; its
-[CI guide](https://github.com/Kinflou/langsframew/blob/v0.16.0/docs/setting-up/CI.md) lists them
+[CI guide](https://github.com/Kinflou/langsframew/blob/v0.17.0/docs/setting-up/CI.md) lists them
 and their inputs:
 
 ```yaml
-- uses: Kinflou/langsframew/.github/actions/publish-report@d14e5aae1bd7c9614793f0be064bb2dc2e7a377b # v0.16.0
+- uses: Kinflou/langsframew/.github/actions/publish-report@e1763afdcfdd763b17548d88a44e72667f9bbf24 # v0.17.0
   with:
     reports: typescript.bench.json
 ```

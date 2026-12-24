@@ -1,7 +1,7 @@
 # $schema: https://kinflou.github.io/langsframew/schema/sources.json
 #
 # What the Comline Observatory reads. Format: langsframew's data contract
-# (https://github.com/Kinflou/langsframew/blob/v0.16.0/docs/reference/DATA.md).
+# (https://github.com/Kinflou/langsframew/blob/v0.17.0/docs/reference/DATA.md).
 
 site:
   title: Comline Observatory
@@ -478,6 +478,15 @@ comparison:
     against: { source: runtime-bench, name: Direct, keys: ffi/core/** }
     sources:
       - { source: runtime-bench, name: C ABI, keys: ffi/abi/** }
+
+  - id: runtime-arm
+    title: Rust on ARM
+    note: >-
+      Instructions, not time: an instruction does a different amount of work on
+      each architecture.
+    against: { source: runtime-bench, name: x86_64 }
+    sources:
+      - { source: runtime-bench, name: ARM, metric: instructions@aarch64-linux }
 
   # Size
 
