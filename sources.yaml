@@ -483,9 +483,7 @@ comparison:
     title: Rust on ARM
     note: >-
       Instructions, not time: an instruction does a different amount of work on
-      each architecture. Copying a 64 KiB payload counts as one instruction per
-      byte on x86_64, which makes ARM look far better there and pulls the mean
-      down.
+      each architecture.
     against: { source: runtime-bench, name: x86_64 }
     sources:
       - { source: runtime-bench, name: ARM, metric: instructions@aarch64-linux }
