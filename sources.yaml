@@ -479,14 +479,15 @@ comparison:
     sources:
       - { source: runtime-bench, name: C ABI, keys: ffi/abi/** }
 
-  - id: runtime-arm
-    title: Rust on ARM
+  - id: runtime-targets
+    title: Rust runtime per target
     note: >-
-      Instructions, not time: an instruction does a different amount of work on
-      each architecture.
-    against: { source: runtime-bench, name: x86_64 }
+      The Rust runtime's benchmarks, run on each target. Instructions, not
+      time: an instruction does a different amount of work on each
+      architecture.
+    against: { source: runtime-bench, name: x86_64 Linux }
     sources:
-      - { source: runtime-bench, name: ARM, metric: instructions@aarch64-linux }
+      - { source: runtime-bench, name: ARM Linux, metric: instructions@aarch64-linux }
 
   # Size
 
