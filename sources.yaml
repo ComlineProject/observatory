@@ -1,7 +1,7 @@
 # $schema: https://kinflou.github.io/langsframew/schema/sources.json
 #
 # What the Comline Observatory reads. Format: langsframew's data contract
-# (https://github.com/Kinflou/langsframew/blob/v0.14.0/docs/reference/DATA.md).
+# (https://github.com/Kinflou/langsframew/blob/v0.15.0/docs/reference/DATA.md).
 
 site:
   title: Comline Observatory
