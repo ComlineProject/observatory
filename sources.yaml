@@ -1,7 +1,7 @@
 # $schema: https://kinflou.github.io/langsframew/schema/sources.json
 #
 # What the Comline Observatory reads. Format: langsframew's data contract
-# (https://github.com/Kinflou/langsframew/blob/v0.15.0/docs/reference/DATA.md).
+# (https://github.com/Kinflou/langsframew/blob/v0.16.0/docs/reference/DATA.md).
 
 site:
   title: Comline Observatory
@@ -194,6 +194,15 @@ source:
     path: cli.size.json
     locate: { path: Cargo.toml }
 
+  # What each release target ships, measured once a week.
+  - id: cli-targets-size
+    kind: size
+    title: CLI per target
+    repo: cli
+    branch: reports
+    path: cli-targets.size.json
+    locate: { path: Cargo.toml }
+
   - id: simulator-size
     kind: size
     title: Simulator
@@ -232,6 +241,14 @@ source:
     repo: cli
     branch: reports
     path: cli.compile.json
+
+  # Built right after cli-compile's, on the same machine.
+  - id: cli-no-wasm-compile
+    kind: compile
+    title: CLI without gen-wasm
+    repo: cli
+    branch: reports
+    path: cli-no-wasm.compile.json
 
   # Test coverage
 
@@ -367,7 +384,9 @@ component:
     project: comline
     match:
       cli-size: ['**']
+      cli-targets-size: ['**']
       cli-compile: ['**']
+      cli-no-wasm-compile: ['**']
       cli-coverage: ['**']
       cli-ci: ['**']
 
@@ -386,9 +405,11 @@ component:
     match:
       language-server-ci: ['**']
 
-# Which benchmarks measure the same work, and so can be divided by each other.
-# Core's (the parser's) have no counterpart in another source.
+# What measures the same work, and so can be divided by each other. A
+# comparison's kind is that of its sources.
 comparison:
+  # Benchmarks. Core's (the parser's) have no counterpart in another source.
+
   - id: runtimes
     title: Runtimes
     note: >-
@@ -457,3 +478,28 @@ comparison:
     against: { source: runtime-bench, name: Direct, keys: ffi/core/** }
     sources:
       - { source: runtime-bench, name: C ABI, keys: ffi/abi/** }
+
+  # Size
+
+  - id: cli-targets
+    title: CLI per target
+    note: >-
+      The program each release target ships, uncompressed. The Linux ones are
+      fully static; the others use their system's libraries.
+    against: { source: cli-targets-size, name: x86_64 Linux, metric: bytes@x86_64-linux }
+    sources:
+      - { source: cli-targets-size, name: ARM Linux, metric: bytes@aarch64-linux }
+      - { source: cli-targets-size, name: x86_64 macOS, metric: bytes@x86_64-macos }
+      - { source: cli-targets-size, name: ARM macOS, metric: bytes@aarch64-macos }
+      - { source: cli-targets-size, name: x86_64 Windows, metric: bytes@x86_64-windows }
+
+  # Compile times
+
+  - id: cli-features
+    title: CLI without gen-wasm
+    note: >-
+      Clean release builds, one after the other on the same machine. gen-wasm
+      runs WebAssembly generators, and brings in wasmtime.
+    against: { source: cli-compile, name: Every feature }
+    sources:
+      - { source: cli-no-wasm-compile, name: Without gen-wasm }
