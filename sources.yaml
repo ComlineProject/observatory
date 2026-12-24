@@ -1,7 +1,7 @@
 # $schema: https://kinflou.github.io/langsframew/schema/sources.json
 #
 # What the Comline Observatory reads. Format: langsframew's data contract
-# (https://github.com/Kinflou/langsframew/blob/v0.13.0/docs/reference/DATA.md).
+# (https://github.com/Kinflou/langsframew/blob/v0.14.0/docs/reference/DATA.md).
 
 site:
   title: Comline Observatory
@@ -389,13 +389,71 @@ component:
 # Which benchmarks measure the same work, and so can be divided by each other.
 # Core's (the parser's) have no counterpart in another source.
 comparison:
-  - title: Runtime
+  - id: runtimes
+    title: Runtimes
+    note: >-
+      Instruction counts under callgrind. TypeScript's are of the optimizing
+      JIT tier, counted after a warm-up; "no-opt" has that tier off. Compare
+      orders of magnitude and trends rather than single percentages.
     against: { source: runtime-bench, name: Rust }
     sources:
-      - source: typescript-bench
-        name: TypeScript
-        metric: instructions-opt
-        note: >-
-          Both are instruction counts under callgrind. TypeScript's are of the
-          optimizing JIT tier, counted after warm-up, so compare orders of
-          magnitude and trends rather than single percentages.
+      - { source: typescript-bench, name: TypeScript, metric: instructions-opt }
+      - { source: typescript-bench, name: TypeScript no-opt }
+
+  - id: calls
+    title: Call envelopes
+    note: >-
+      Encoding and decoding one call, at four payload sizes. TypeScript is
+      counted after a warm-up, with the optimizing JIT tier on; "no-opt" has
+      it off.
+    against: { source: runtime-bench, name: Rust call@1, keys: envelope/*/comline.call@1/* }
+    sources:
+      - { source: runtime-bench, name: Rust call@2, keys: envelope/*/comline.call@2/* }
+      - { source: runtime-bench, name: Rust call@3, keys: envelope/*/comline.call@3/* }
+      - { source: runtime-bench, name: Rust jsonrpc@1, keys: envelope/*/jsonrpc@1/* }
+      - { source: typescript-bench, name: TypeScript call@1, metric: instructions-opt,
+          keys: envelope/*/comline.call@1/* }
+      - { source: typescript-bench, name: TypeScript call@2, metric: instructions-opt,
+          keys: envelope/*/comline.call@2/* }
+      - { source: typescript-bench, name: TypeScript call@3, metric: instructions-opt,
+          keys: envelope/*/comline.call@3/* }
+      - { source: typescript-bench, name: TypeScript jsonrpc@1, metric: instructions-opt,
+          keys: envelope/*/jsonrpc@1/* }
+      - { source: typescript-bench, name: TypeScript no-opt call@1,
+          keys: envelope/*/comline.call@1/* }
+      - { source: typescript-bench, name: TypeScript no-opt call@2,
+          keys: envelope/*/comline.call@2/* }
+      - { source: typescript-bench, name: TypeScript no-opt call@3,
+          keys: envelope/*/comline.call@3/* }
+      - { source: typescript-bench, name: TypeScript no-opt jsonrpc@1,
+          keys: envelope/*/jsonrpc@1/* }
+
+  - id: formats
+    title: Formats
+    note: >-
+      Encoding and decoding the same five values. TypeScript has no
+      MessagePack benchmarks.
+    against: { source: runtime-bench, name: Rust packed, keys: format/**/comline.packed@1 }
+    sources:
+      - { source: runtime-bench, name: Rust msgpack, keys: format/**/msgpack@1 }
+      - { source: runtime-bench, name: Rust json, keys: format/**/json@1 }
+      - { source: typescript-bench, name: TypeScript packed, metric: instructions-opt,
+          keys: format/**/comline.packed@1 }
+      - { source: typescript-bench, name: TypeScript json, metric: instructions-opt,
+          keys: format/**/json@1 }
+
+  - id: observers
+    title: Observers
+    note: What each kind of observer adds to making and serving a blocking call.
+    against: { source: runtime-bench, name: No observer, keys: observers/*/none }
+    sources:
+      - { source: runtime-bench, name: Counter, keys: observers/*/counter }
+      - { source: runtime-bench, name: Events, keys: observers/*/events }
+      - { source: runtime-bench, name: Payload, keys: observers/*/payload }
+
+  - id: c-abi
+    title: Shared core
+    note: The same work through the C ABI and by calling the core directly.
+    against: { source: runtime-bench, name: Direct, keys: ffi/core/** }
+    sources:
+      - { source: runtime-bench, name: C ABI, keys: ffi/abi/** }
