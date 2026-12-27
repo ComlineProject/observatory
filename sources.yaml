@@ -38,6 +38,12 @@ repo:
     url: https://github.com/ComlineProject/comline-typescript
     default_branch: main
     tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  # The same repository for what is the generator's, which has releases of its
+  # own; the entry above is for the runtime's.
+  - name: comline-typescript-generator
+    url: https://github.com/ComlineProject/comline-typescript
+    default_branch: main
+    tag: '^generator-v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
   - name: core
     url: https://github.com/ComlineProject/core
     default_branch: master
@@ -62,7 +68,7 @@ repo:
   - name: comline-rust
     url: https://github.com/ComlineProject/comline-rust
     default_branch: main
-    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+    tag: '^generator-v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
   - name: docs
     url: https://github.com/ComlineProject/docs
     default_branch: main
@@ -139,7 +145,7 @@ source:
     kind: conformance
     matrix: codegen
     title: TypeScript generator
-    repo: comline-typescript
+    repo: comline-typescript-generator
     branch: reports
     path: typescript-codegen.claims.json
     features: codegen.json
@@ -219,6 +225,24 @@ source:
     path: typescript.size.json
     locate: { path: runtime/package.json }
 
+  # Each generator as a release ships it: a WebAssembly module, without its
+  # symbols. Both reports name it `generator/wasm32-wasip1`.
+  - id: rust-generator-size
+    kind: size
+    title: Rust generator
+    repo: comline-rust
+    branch: reports
+    path: rust-codegen.size.json
+    locate: { path: codegen/Cargo.toml }
+
+  - id: typescript-generator-size
+    kind: size
+    title: TypeScript generator
+    repo: comline-typescript-generator
+    branch: reports
+    path: typescript-codegen.size.json
+    locate: { path: codegen/Cargo.toml }
+
   # Compile time
 
   - id: runtime-compile
@@ -249,6 +273,20 @@ source:
     repo: cli
     branch: reports
     path: cli-no-wasm.compile.json
+
+  - id: rust-generator-compile
+    kind: compile
+    title: Rust generator
+    repo: comline-rust
+    branch: reports
+    path: rust-codegen.compile.json
+
+  - id: typescript-generator-compile
+    kind: compile
+    title: TypeScript generator
+    repo: comline-typescript-generator
+    branch: reports
+    path: typescript-codegen.compile.json
 
   # Test coverage
 
@@ -286,6 +324,20 @@ source:
     repo: comline-typescript
     branch: reports
     path: typescript.coverage.json
+
+  - id: rust-generator-coverage
+    kind: coverage
+    title: Rust generator
+    repo: comline-rust
+    branch: reports
+    path: rust-codegen.coverage.json
+
+  - id: typescript-generator-coverage
+    kind: coverage
+    title: TypeScript generator
+    repo: comline-typescript-generator
+    branch: reports
+    path: typescript-codegen.coverage.json
 
   # Continuous integration (read from the GitHub API; no report file)
 
@@ -368,6 +420,9 @@ component:
     project: comline
     match:
       codegen-rust: [rust]
+      rust-generator-size: ['**']
+      rust-generator-compile: ['**']
+      rust-generator-coverage: ['**']
       comline-rust-ci: ['**']
 
   - id: typescript-generator
@@ -376,6 +431,9 @@ component:
     project: comline
     match:
       codegen-typescript: [typescript]
+      typescript-generator-size: ['**']
+      typescript-generator-compile: ['**']
+      typescript-generator-coverage: ['**']
       comline-typescript-ci: ['**']
 
   - id: cli
@@ -504,6 +562,15 @@ comparison:
       - { source: cli-targets-size, name: x86_64 macOS, metric: bytes@x86_64-macos }
       - { source: cli-targets-size, name: ARM macOS, metric: bytes@aarch64-macos }
       - { source: cli-targets-size, name: x86_64 Windows, metric: bytes@x86_64-windows }
+
+  - id: generators
+    title: Generators
+    note: >-
+      Each generator as a release ships it: a WebAssembly module the CLI runs,
+      without its symbols.
+    against: { source: rust-generator-size, name: Rust }
+    sources:
+      - { source: typescript-generator-size, name: TypeScript }
 
   # Compile times
 
