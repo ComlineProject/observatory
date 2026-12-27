@@ -65,6 +65,14 @@ repo:
     url: https://github.com/ComlineProject/language-server
     default_branch: master
     tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: formatter
+    url: https://github.com/ComlineProject/formatter
+    default_branch: master
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
+  - name: comline-vscode
+    url: https://github.com/ComlineProject/comline-vscode
+    default_branch: main
+    tag: '^v(?P<version>\d+\.\d+\.\d+(?:[-+].*)?)$'
   - name: comline-rust
     url: https://github.com/ComlineProject/comline-rust
     default_branch: main
@@ -104,6 +112,21 @@ source:
     path: core.bench.json
     ledger: core/benches/accepted-regressions.yaml
 
+  # Each generator, generating every fixture of the conformance corpus it handles.
+  - id: rust-generator-bench
+    kind: bench
+    title: Rust generator
+    repo: comline-rust
+    branch: reports
+    path: rust-codegen.bench.json
+
+  - id: typescript-generator-bench
+    kind: bench
+    title: TypeScript generator
+    repo: comline-typescript-generator
+    branch: reports
+    path: typescript-codegen.bench.json
+
   # Fuzzing
 
   - id: runtime-fuzz
@@ -126,6 +149,13 @@ source:
     repo: core
     branch: reports
     path: core.fuzz.json
+
+  - id: formatter-fuzz
+    kind: fuzz
+    title: Formatter
+    repo: formatter
+    branch: reports
+    path: formatter.fuzz.json
 
   # Conformance: claims reports on each producer's reports branch, published
   # with the commit they measured (their history before 2026-12-21 was
@@ -243,6 +273,25 @@ source:
     path: typescript-codegen.size.json
     locate: { path: codegen/Cargo.toml }
 
+  - id: language-server-size
+    kind: size
+    title: Language server
+    repo: language-server
+    branch: reports
+    path: language-server.size.json
+    locate: { path: Cargo.toml }
+
+  # The extension as each platform's users download it, the language server
+  # inside; `universal` has none. `main`'s builds make no macOS packages, so
+  # there are no sizes for them.
+  - id: vscode-size
+    kind: size
+    title: VS Code extension
+    repo: comline-vscode
+    branch: reports
+    path: vscode.size.json
+    locate: { path: package.json }
+
   # Compile time
 
   - id: runtime-compile
@@ -287,6 +336,27 @@ source:
     repo: comline-typescript-generator
     branch: reports
     path: typescript-codegen.compile.json
+
+  - id: formatter-compile
+    kind: compile
+    title: Formatter
+    repo: formatter
+    branch: reports
+    path: formatter.compile.json
+
+  - id: language-server-compile
+    kind: compile
+    title: Language server
+    repo: language-server
+    branch: reports
+    path: language-server.compile.json
+
+  - id: simulator-compile
+    kind: compile
+    title: Simulator
+    repo: simulator
+    branch: reports
+    path: simulator.compile.json
 
   # Test coverage
 
@@ -339,6 +409,27 @@ source:
     branch: reports
     path: typescript-codegen.coverage.json
 
+  - id: formatter-coverage
+    kind: coverage
+    title: Formatter
+    repo: formatter
+    branch: reports
+    path: formatter.coverage.json
+
+  - id: language-server-coverage
+    kind: coverage
+    title: Language server
+    repo: language-server
+    branch: reports
+    path: language-server.coverage.json
+
+  - id: simulator-coverage
+    kind: coverage
+    title: Simulator
+    repo: simulator
+    branch: reports
+    path: simulator.coverage.json
+
   # Continuous integration (read from the GitHub API; no report file)
 
   - { id: core-ci, kind: ci, title: Core, repo: core }
@@ -348,6 +439,8 @@ source:
   - { id: comline-typescript-ci, kind: ci, title: TypeScript runtime, repo: comline-typescript }
   - { id: comline-rust-ci, kind: ci, title: Rust bindings, repo: comline-rust }
   - { id: language-server-ci, kind: ci, title: Language server, repo: language-server }
+  - { id: formatter-ci, kind: ci, title: Formatter, repo: formatter }
+  - { id: comline-vscode-ci, kind: ci, title: VS Code extension, repo: comline-vscode }
   - { id: simulator-ci, kind: ci, title: Simulator, repo: simulator }
   - { id: docs-ci, kind: ci, title: Docs, repo: docs }
   - { id: observatory-ci, kind: ci, title: Observatory, repo: observatory }
@@ -420,6 +513,7 @@ component:
     project: comline
     match:
       codegen-rust: [rust]
+      rust-generator-bench: ['**']
       rust-generator-size: ['**']
       rust-generator-compile: ['**']
       rust-generator-coverage: ['**']
@@ -431,6 +525,7 @@ component:
     project: comline
     match:
       codegen-typescript: [typescript]
+      typescript-generator-bench: ['**']
       typescript-generator-size: ['**']
       typescript-generator-compile: ['**']
       typescript-generator-coverage: ['**']
@@ -454,6 +549,8 @@ component:
     project: comline
     match:
       simulator-size: ['**']
+      simulator-compile: ['**']
+      simulator-coverage: ['**']
       simulator-ci: ['**']
 
   - id: language-server
@@ -461,7 +558,28 @@ component:
     type: binary
     project: comline
     match:
+      language-server-size: ['**']
+      language-server-compile: ['**']
+      language-server-coverage: ['**']
       language-server-ci: ['**']
+
+  - id: formatter
+    title: Formatter
+    type: library
+    project: comline
+    match:
+      formatter-fuzz: ['**']
+      formatter-compile: ['**']
+      formatter-coverage: ['**']
+      formatter-ci: ['**']
+
+  - id: vscode
+    title: VS Code extension
+    type: binary
+    project: comline
+    match:
+      vscode-size: ['**']
+      comline-vscode-ci: ['**']
 
 # What measures the same work, and so can be divided by each other. A
 # comparison's kind is that of its sources.
@@ -549,6 +667,16 @@ comparison:
       - { source: runtime-bench, name: ARM Linux, metric: instructions@aarch64-linux }
       - { source: runtime-bench, name: x86 32-bit Linux, metric: instructions@i586-linux }
 
+  - id: generator-speed
+    title: Generator speed
+    note: >-
+      Instructions to generate the same schemas, by each generator built
+      natively. The CLI runs them as WebAssembly, and each writes a different
+      language, so compare trends rather than single percentages.
+    against: { source: rust-generator-bench, name: Rust }
+    sources:
+      - { source: typescript-generator-bench, name: TypeScript }
+
   # Size
 
   - id: cli-targets
@@ -571,6 +699,18 @@ comparison:
     against: { source: rust-generator-size, name: Rust }
     sources:
       - { source: typescript-generator-size, name: TypeScript }
+
+  - id: vscode-targets
+    title: VS Code extension per target
+    note: >-
+      The package each platform's users download, with the language server
+      inside. The universal one, for every other platform, has none. macOS's
+      packages aren't measured: the builds of main leave them out.
+    against: { source: vscode-size, name: x86_64 Linux, metric: bytes@x86_64-linux }
+    sources:
+      - { source: vscode-size, name: ARM Linux, metric: bytes@aarch64-linux }
+      - { source: vscode-size, name: x86_64 Windows, metric: bytes@x86_64-windows }
+      - { source: vscode-size, name: Universal, metric: bytes@universal }
 
   # Compile times
 
