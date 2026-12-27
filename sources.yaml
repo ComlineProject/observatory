@@ -282,7 +282,8 @@ source:
     locate: { path: Cargo.toml }
 
   # The extension as each platform's users download it, the language server
-  # inside; `universal` has none.
+  # inside; `universal` has none. `main`'s builds make no macOS packages, so
+  # there are no sizes for them.
   - id: vscode-size
     kind: size
     title: VS Code extension
@@ -703,12 +704,11 @@ comparison:
     title: VS Code extension per target
     note: >-
       The package each platform's users download, with the language server
-      inside. The universal one, for every other platform, has none.
+      inside. The universal one, for every other platform, has none. macOS's
+      packages aren't measured: the builds of main leave them out.
     against: { source: vscode-size, name: x86_64 Linux, metric: bytes@x86_64-linux }
     sources:
       - { source: vscode-size, name: ARM Linux, metric: bytes@aarch64-linux }
-      - { source: vscode-size, name: x86_64 macOS, metric: bytes@x86_64-macos }
-      - { source: vscode-size, name: ARM macOS, metric: bytes@aarch64-macos }
       - { source: vscode-size, name: x86_64 Windows, metric: bytes@x86_64-windows }
       - { source: vscode-size, name: Universal, metric: bytes@universal }
 
