@@ -4,10 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_dispatch:
+  workflow_dispatch:         # by hand, and by each repository's publish-report
   schedule:
     - cron: '30 4 * * *'    # daily: always builds, `ci` sources included
-    - cron: '*/15 * * * *'  # new reports: builds only when the data changed
+    # New reports whose publish didn't start a build: builds only when the data
+    # changed. GitHub skips most of these runs; one every four hours is usual.
+    - cron: '*/15 * * * *'
 
 # A newer push to the same pull request supersedes this run; everything else
 # (pushes, the schedules, manual runs) queues, so a deploy that is already
@@ -43,7 +45,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/setup@684f609dfd43d8fe8f2ca65153b20304fa4e498d # v0.19.0
+      - uses: Kinflou/langsframew/.github/actions/setup@45e065ad02c19c22998dacfa58221e6465acf5a2 # v0.20.0
       - id: data
         env:
           SOURCE_DATE_EPOCH: '0'
@@ -75,7 +77,7 @@ jobs:
           path: .cache/repos
           key: repos-${{ github.run_id }}
           restore-keys: repos-
-      - uses: Kinflou/langsframew/.github/actions/build-site@684f609dfd43d8fe8f2ca65153b20304fa4e498d # v0.19.0
+      - uses: Kinflou/langsframew/.github/actions/build-site@45e065ad02c19c22998dacfa58221e6465acf5a2 # v0.20.0
         with:
           cache: .cache/repos
           base-path: /observatory
