@@ -10,24 +10,32 @@ began here. This repository is Comline's configuration:
 - [`sources.yaml`](sources.yaml): the Comline project, the repositories,
   every report the site reads, the conformance matrices and the components
   (format: langsframew's
-  [`DATA.md`](https://github.com/Kinflou/langsframew/blob/v0.19.0/docs/reference/DATA.md)).
+  [`DATA.md`](https://github.com/Kinflou/langsframew/blob/v0.20.0/docs/reference/DATA.md)).
 - [`site.yml`](.github/workflows/site.yml): collects and builds with
-  langsframew's `build-site` action, then deploys to GitHub Pages, daily, a
-  few times a day for new benchmark runs, and on demand.
+  langsframew's `build-site` action, then deploys to GitHub Pages: when a
+  publish starts it (below), every few hours if there are new reports, daily,
+  and on demand. The site's header says when that was, and from which reports.
 
 Gates stay in each repository's own CI: this site only shows results.
 
 ## Producing reports
 
 Producers publish with langsframew's actions; its
-[CI guide](https://github.com/Kinflou/langsframew/blob/v0.19.0/docs/setting-up/CI.md) lists them
+[CI guide](https://github.com/Kinflou/langsframew/blob/v0.20.0/docs/setting-up/CI.md) lists them
 and their inputs:
 
 ```yaml
-- uses: Kinflou/langsframew/.github/actions/publish-report@684f609dfd43d8fe8f2ca65153b20304fa4e498d # v0.19.0
+- uses: Kinflou/langsframew/.github/actions/publish-report@45e065ad02c19c22998dacfa58221e6465acf5a2 # v0.20.0
   with:
     reports: typescript.bench.json
+    site: ComlineProject/observatory/site.yml
+    site-token: ${{ secrets.OBSERVATORY_TOKEN }}
 ```
+
+With `site`, the publish starts this site's build, which shows the report
+minutes later. `OBSERVATORY_TOKEN` is a secret of the organization: a token that
+can manage this repository's workflow runs, and can't change its files. Without
+it, or when it has expired, the report waits for the schedule.
 
 Every report goes to its repository's `reports` branch and names the commit it
 measured, conformance claims reports included (`<name>.claims.json`, against
